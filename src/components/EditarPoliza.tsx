@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { reemplazarSiguiente } from "@/lib/navegacion";
+import { useVentana } from "@/lib/useVentana";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import { actualizarPoliza, eliminarPoliza } from "@/lib/datos";
@@ -14,6 +16,7 @@ export default function EditarPoliza({ poliza, onGuardado }: { poliza: Poliza; o
     inicio_vigencia: poliza.inicio_vigencia, fin_vigencia: poliza.fin_vigencia, prima: poliza.prima, moneda: poliza.moneda, notas: poliza.notas,
   });
   const [error, setError] = useState("");
+  useVentana(open, () => setOpen(false));
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -29,6 +32,7 @@ export default function EditarPoliza({ poliza, onGuardado }: { poliza: Poliza; o
   async function eliminar() {
     if (!confirm("¿Eliminar esta póliza y sus documentos?")) return;
     await eliminarPoliza(poliza.id);
+    reemplazarSiguiente();
     router.replace(`/asegurados/${poliza.asegurado_id}`);
   }
 

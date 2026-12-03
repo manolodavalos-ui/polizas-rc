@@ -8,6 +8,7 @@
 export type Cambio = { version: string; fecha: string; cambios: string[] };
 
 export const CAMBIOS: Cambio[] = [
+  { version: "0.4.7", fecha: "2026-12-03", cambios: ["Botón atrás: regresa a la pantalla anterior (no siempre al tablero) y primero cierra el menú o la ventana abierta.", "Los enlaces \"Volver\" llevan a la pantalla de donde vienes y muestran su nombre."] },
   { version: "0.4.6", fecha: "2026-11-22", cambios: ["Más rápida: muestra al instante la información guardada en el equipo y la actualiza desde la nube en segundo plano."] },
   { version: "0.4.5", fecha: "2026-11-22", cambios: ["Salir ahora pregunta \"¿Desea cerrar la aplicación?\" y cierra la app sin cerrar sesión (cerrar sesión sigue en Configuración)."] },
   { version: "0.4.4", fecha: "2026-11-22", cambios: ["Gráficas: se muestran todos los nombres en Prima por asegurado.", "Control de versiones e historial de cambios."] },
