@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { reemplazarSiguiente } from "@/lib/navegacion";
+import { useVentana } from "@/lib/useVentana";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import { actualizarAsegurado, eliminarAsegurado } from "@/lib/datos";
@@ -14,6 +16,7 @@ export default function EditarAsegurado({ asegurado, onGuardado }: { asegurado: 
     telefono: asegurado.telefono ?? "", notas: asegurado.notas ?? "",
   });
   const [error, setError] = useState("");
+  useVentana(open, () => setOpen(false));
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -29,6 +32,7 @@ export default function EditarAsegurado({ asegurado, onGuardado }: { asegurado: 
   async function eliminar() {
     if (!confirm(`¿Eliminar a ${asegurado.nombre} con todas sus pólizas y documentos?`)) return;
     await eliminarAsegurado(asegurado.id);
+    reemplazarSiguiente();
     router.replace("/asegurados");
   }
 

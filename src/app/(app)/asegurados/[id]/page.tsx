@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { use } from "react";
-import { ArrowLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { getAsegurado, getDiasAviso, listarDocumentos, listarPolizas } from "@/lib/datos";
 import { useCarga } from "@/lib/useCarga";
 import { edad, estadoPoliza, fmtFecha } from "@/lib/polizas";
@@ -9,6 +9,7 @@ import TablaPolizas from "@/components/TablaPolizas";
 import Documentos from "@/components/Documentos";
 import EditarAsegurado from "@/components/EditarAsegurado";
 import Cargando from "@/components/Cargando";
+import Volver from "@/components/Volver";
 
 export default function AseguradoDetalle({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -18,13 +19,13 @@ export default function AseguradoDetalle({ params }: { params: Promise<{ id: str
   );
   if (!data) return <Cargando error={error} />;
   const [a, pol, diasAviso, docs] = data;
-  if (!a) return <p className="card text-sm">Este asegurado no existe. <Link className="text-brand" href="/asegurados">Volver</Link></p>;
+  if (!a) return <p className="card text-sm">Este asegurado no existe. <Volver texto="Volver" className="text-brand" /></p>;
   const filas = pol.map((p) => ({ ...p, estado: estadoPoliza(p.fin_vigencia, diasAviso) }));
   const e = edad(a.fecha_nacimiento);
 
   return (
     <div className="space-y-4">
-      <Link href="/asegurados" className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><ArrowLeft size={16} /> Asegurados</Link>
+      <Volver />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{a.nombre}</h1>

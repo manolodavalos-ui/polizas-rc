@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { useVentana } from "@/lib/useVentana";
 import { Eye, FileText, Plus, Share2, Trash2, Upload, X } from "lucide-react";
 import { eliminarDocumento, subirDocumentos, type DocConUrl } from "@/lib/datos";
 
@@ -61,6 +62,7 @@ export default function Documentos({ docs, polizaId = null, aseguradoId = null, 
   const [abierto, setAbierto] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  useVentana(abierto, () => setAbierto(false));
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;

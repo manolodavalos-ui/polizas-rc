@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useVentana } from "@/lib/useVentana";
 import BotonAtras from "./BotonAtras";
 import BotonSalir from "./BotonSalir";
 import { BarChart3, FileText, Info, LayoutDashboard, Menu, Settings, Users, X } from "lucide-react";
@@ -18,6 +19,7 @@ const NAV = [
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  useVentana(open, () => setOpen(false));
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const nav = (
@@ -75,7 +77,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <BotonAtras />
+      <Suspense fallback={null}><BotonAtras /></Suspense>
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 lg:p-8">{children}</main>
     </div>
   );

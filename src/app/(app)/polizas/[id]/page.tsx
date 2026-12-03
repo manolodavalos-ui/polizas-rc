@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { use } from "react";
-import { ArrowLeft } from "lucide-react";
 import { getDiasAviso, getPoliza, listarDocumentos } from "@/lib/datos";
 import { useCarga } from "@/lib/useCarga";
 import { diasRestantes, estadoPoliza, fmtFecha, fmtMoneda } from "@/lib/polizas";
@@ -10,13 +9,14 @@ import Documentos from "@/components/Documentos";
 import EditarPoliza from "@/components/EditarPoliza";
 import Cargando from "@/components/Cargando";
 import CopiarTexto from "@/components/CopiarTexto";
+import Volver from "@/components/Volver";
 
 export default function PolizaDetalle({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data, error, recargar } = useCarga(() => Promise.all([getPoliza(id), getDiasAviso(), listarDocumentos({ poliza_id: id })]), [id]);
   if (!data) return <Cargando error={error} />;
   const [p, diasAviso, docs] = data;
-  if (!p) return <p className="card text-sm">Esta póliza no existe. <Link className="text-brand" href="/polizas">Volver</Link></p>;
+  if (!p) return <p className="card text-sm">Esta póliza no existe. <Volver texto="Volver" className="text-brand" /></p>;
   const d = diasRestantes(p.fin_vigencia);
 
   const datos: [string, string][] = [
@@ -32,7 +32,7 @@ export default function PolizaDetalle({ params }: { params: Promise<{ id: string
 
   return (
     <div className="space-y-4">
-      <Link href="/polizas" className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><ArrowLeft size={16} /> Pólizas</Link>
+      <Volver etiquetas={{ [`/asegurados/${p.asegurado_id}`]: p.asegurado_nombre }} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href={`/asegurados/${p.asegurado_id}`} className="text-2xl font-semibold hover:text-brand">{p.asegurado_nombre}</Link>

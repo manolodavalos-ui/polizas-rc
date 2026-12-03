@@ -1,62 +1,99 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { anterior, cerrarVentana, INICIO, registrar, sacar } from "@/lib/navegacion";
+import { useVentana } from "@/lib/useVentana";
 
 /**
- * Botón "atrás" del celular:
- * - Fuera del tablero: siempre regresa al tablero.
- * - En el tablero: pregunta si desea salir.
+ * Botón "atrás" (celular, navegador y enlaces "Volver"):
+ * 1. Si hay una ventana abierta (menú, editar, agregar), la cierra.
+ * 2. Fuera del tablero: regresa a la pantalla anterior (o a la pantalla "padre" si no hay historial).
+ * 3. En el tablero: pregunta si desea salir.
+ *
+ * Cada pantalla deja encima una entrada "guardia" en el historial para atrapar el atrás sin salir de la app.
  */
-export default function BotonAtras({ inicio = "/" }: { inicio?: string }) {
+export default function BotonAtras() {
   const pathname = usePathname();
+  const query = useSearchParams().toString();
   const router = useRouter();
-  const ruta = useRef(pathname);
+  const url = pathname + (query ? `?${query}` : "");
+  const actual = useRef(url);
+  const pagina = useRef<{ href: string; state: unknown } | null>(null); // entrada real de la pantalla actual
   const saliendo = useRef(false);
   const sinGuardia = useRef(false); // tras intentar cerrar, deja que el siguiente "atrás" cierre la app
   const [preguntar, setPreguntar] = useState(false);
   const [aviso, setAviso] = useState(false);
 
+  useVentana(preguntar, () => setPreguntar(false));
+  useVentana(aviso, () => setAviso(false));
+
   useEffect(() => {
-    ruta.current = pathname;
-    if (pathname !== inicio) sinGuardia.current = false;
-    // En el tablero agrega una entrada "guardia" para atrapar el atrás.
+    actual.current = url;
+    registrar(url);
+    if (url !== INICIO) sinGuardia.current = false;
+    const { __guardia, ...state } = window.history.state ?? {};
+    void __guardia;
+    pagina.current = { href: window.location.href, state };
     // Se repite al tocar la pantalla: Chrome ignora entradas creadas sin interacción del usuario.
-    const guardia = () => {
-      if (ruta.current === inicio && !saliendo.current && !sinGuardia.current && !window.history.state?.__guardia) {
-        window.history.pushState({ ...window.history.state, __guardia: true }, "");
-      }
-    };
     guardia();
     window.addEventListener("pointerdown", guardia, true);
     return () => window.removeEventListener("pointerdown", guardia, true);
-  }, [pathname, inicio]);
+  }, [url]);
+
+  function guardia() {
+    if (saliendo.current || sinGuardia.current || window.history.state?.__guardia) return;
+    window.history.pushState({ ...window.history.state, __guardia: true }, "");
+  }
 
   useEffect(() => {
+    /** Se queda en la pantalla: repone su URL (si el atrás llegó a otra entrada) y la guardia. */
+    function quedarse() {
+      const p = pagina.current;
+      if (p && window.location.href !== p.href) window.history.pushState(p.state, "", p.href);
+      guardia();
+    }
+
     function onPop(e: PopStateEvent) {
+      e.stopImmediatePropagation();
       if (saliendo.current) {
-        e.stopImmediatePropagation();
         window.history.back();
         return;
       }
-      e.stopImmediatePropagation();
-      if (ruta.current === inicio) {
+      if (cerrarVentana()) return quedarse();
+      if (actual.current === INICIO) {
+        quedarse();
         setPreguntar(true);
-      } else {
-        router.replace(inicio);
+        return;
       }
+      const destino = anterior(actual.current);
+      sacar(actual.current);
+      router.replace(destino);
+    }
+
+    // Enlaces "Volver": hacen lo mismo que el botón atrás
+    function onAtras() {
+      if (window.history.state?.__guardia) window.history.back();
+      else onPop(new PopStateEvent("popstate"));
     }
     const onSalir = () => setPreguntar(true);
+    // Escape (teclado de PC) cierra la ventana abierta
+    const onTecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && cerrarVentana()) e.preventDefault();
+    };
+    window.addEventListener("keydown", onTecla);
     window.addEventListener("popstate", onPop, true);
+    window.addEventListener("rc:atras", onAtras);
     window.addEventListener("rc:salir", onSalir);
     return () => {
+      window.removeEventListener("keydown", onTecla);
       window.removeEventListener("popstate", onPop, true);
+      window.removeEventListener("rc:atras", onAtras);
       window.removeEventListener("rc:salir", onSalir);
     };
-  }, [router, inicio]);
+  }, [router]);
 
-  function quedarse() {
+  function quedarseEnApp() {
     setPreguntar(false);
-    if (!window.history.state?.__guardia) window.history.pushState({ ...window.history.state, __guardia: true }, "");
   }
 
   function salir() {
@@ -88,11 +125,11 @@ export default function BotonAtras({ inicio = "/" }: { inicio?: string }) {
   }
   if (!preguntar) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={quedarse}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={quedarseEnApp}>
       <div className="card w-full max-w-xs space-y-4" onClick={(e) => e.stopPropagation()}>
         <p className="font-medium">¿Desea cerrar la aplicación?</p>
         <div className="flex justify-end gap-2">
-          <button className="btn-ghost" onClick={quedarse}>Cancelar</button>
+          <button className="btn-ghost" onClick={quedarseEnApp}>Cancelar</button>
           <button className="btn-primary" onClick={salir}>Cerrar</button>
         </div>
       </div>
