@@ -76,10 +76,16 @@ export default function BotonAtras() {
       else onPop(new PopStateEvent("popstate"));
     }
     const onSalir = () => setPreguntar(true);
+    // Escape (teclado de PC) cierra la ventana abierta
+    const onTecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && cerrarVentana()) e.preventDefault();
+    };
+    window.addEventListener("keydown", onTecla);
     window.addEventListener("popstate", onPop, true);
     window.addEventListener("rc:atras", onAtras);
     window.addEventListener("rc:salir", onSalir);
     return () => {
+      window.removeEventListener("keydown", onTecla);
       window.removeEventListener("popstate", onPop, true);
       window.removeEventListener("rc:atras", onAtras);
       window.removeEventListener("rc:salir", onSalir);

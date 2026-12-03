@@ -37,6 +37,7 @@ export default function ConfigForm({ diasAviso, email }: { diasAviso: number; em
 
   async function salir() {
     await signOut(auth);
+    try { sessionStorage.removeItem("rc:pila"); } catch {}
     router.replace("/login");
   }
 
